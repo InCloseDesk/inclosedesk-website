@@ -66,6 +66,18 @@
     .delta { font-size: 0.8rem; font-variant-numeric: tabular-nums; }
     .delta.up { color: var(--accent); } .delta.down { color: var(--accent-2); }
     .activity.stopped { border-color: #c42b1c; }
+    /* The trend at the top: a line per signal, so new traffic shows at a glance. */
+    :root { --line-used: #7a4fc9; --line-site: #2266b8; }
+    @media (prefers-color-scheme: dark) { :root { --line-used: #b79cf2; --line-site: #6aa8f0; } }
+    .trendhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .range { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .range button { font: inherit; font-size: 0.82rem; padding: 3px 10px; background: var(--surface); color: var(--muted); border: 0; cursor: pointer; }
+    .range button + button { border-left: 1px solid var(--border); }
+    .range button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+    .legend button { font: inherit; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; }
+    .legend button[aria-pressed="false"] { opacity: 0.4; text-decoration: line-through; }
+    .legend b { color: var(--text); font-variant-numeric: tabular-nums; margin-left: 4px; }
+    #trend .legend { flex-wrap: wrap; margin: 4px 0 6px; }
   </style>
 </head>
 <body>
@@ -76,6 +88,20 @@
       <span class="muted" id="asof">Loading…</span>
     </header>
     <p id="error" hidden></p>
+
+    <section id="trend" class="panel" aria-labelledby="trend-h">
+      <div class="trendhead">
+        <h2 id="trend-h">Trend</h2>
+        <span class="range" role="group" aria-label="Days shown">
+          <button type="button" data-days="14" aria-pressed="false">14 days</button>
+          <button type="button" data-days="30" aria-pressed="true">30 days</button>
+          <button type="button" data-days="90" aria-pressed="false">90 days</button>
+        </span>
+      </div>
+      <div class="legend" id="trend-legend"></div>
+      <div class="chart" id="c-trend"></div>
+      <p class="muted" id="trend-note">&nbsp;</p>
+    </section>
 
     <section id="installs">
       <h2>Installs in use</h2>
@@ -410,11 +436,100 @@
       return releases;
     }
 
+    // The trend at the top: one line per signal over the chosen days, with today (still going) dashed, so new
+    // traffic shows at a glance. Days without a row count as 0.
+    const TREND = [
+      { key: 'downloads', label: 'Website downloads', color: 'var(--line-site)', tip: 'website downloads' },
+      { key: 'fresh', label: 'New installs', color: 'var(--accent-2)', tip: 'new' },
+      { key: 'active', label: 'Active installs', color: 'var(--accent)', tip: 'active' },
+      { key: 'used', label: 'Wikis used', color: 'var(--line-used)', tip: 'used' },
+    ];
+    let trendDays = Number(localStorage.getItem('trendDays')) || 30;
+    const trendOff = new Set(JSON.parse(localStorage.getItem('trendOff') || '[]'));
+    function trend(today) {
+      const box = document.getElementById('c-trend');
+      box.replaceChildren();
+      const by = (rows, key) => Object.fromEntries((rows || []).map((r) => [r.day, r[key] || 0]));
+      const src = {
+        downloads: by(data.site_downloads, 'people'), fresh: by(data.first_seen, 'fresh'),
+        active: by(data.daily, 'active'), used: by(data.daily, 'used'),
+      };
+      const days = []; for (let n = trendDays - 1; n >= 0; n--) days.push(addDays(today, -n));
+      // "Wikis used" only once reports say it (releases after 26.12.0102).
+      const shown = TREND.filter((s) => s.key !== 'used' || (data.daily || []).some((r) => r.told > 0));
+      const legend = document.getElementById('trend-legend');
+      legend.replaceChildren(...shown.map((s) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.setAttribute('aria-pressed', String(!trendOff.has(s.key)));
+        b.title = 'Show or hide this line';
+        const sw = document.createElement('i'); sw.style.background = s.color;
+        const total = days.reduce((t, d) => t + (src[s.key][d] || 0), 0);
+        const n = document.createElement('b'); n.textContent = fmt.format(s.key === 'active' || s.key === 'used' ? (src[s.key][addDays(today, -1)] || 0) : total);
+        n.title = s.key === 'active' || s.key === 'used' ? 'Yesterday' : `In these ${trendDays} days`;
+        b.append(sw, s.label, n);
+        b.addEventListener('click', () => {
+          trendOff.has(s.key) ? trendOff.delete(s.key) : trendOff.add(s.key);
+          localStorage.setItem('trendOff', JSON.stringify([...trendOff])); trend(today);
+        });
+        return b;
+      }));
+      const on = shown.filter((s) => !trendOff.has(s.key));
+      const w = Math.max(280, box.clientWidth), h = 240, left = 36, right = 8, bottom = 22, top = 10;
+      const max = Math.max(1, ...on.flatMap((s) => days.map((d) => src[s.key][d] || 0)));
+      const step = Math.pow(10, Math.floor(Math.log10(max))), nice = Math.max(4, Math.ceil(max / step) * step);
+      const x = (i) => left + (days.length === 1 ? 0 : (i / (days.length - 1)) * (w - left - right));
+      const y = (v) => h - bottom - (v / nice) * (h - bottom - top);
+      const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': `Daily trend, last ${trendDays} days` }, box);
+      for (let i = 0; i <= 4; i++) {
+        const v = (nice / 4) * i;
+        el('line', { x1: left, x2: w - right, y1: y(v), y2: y(v), stroke: 'var(--grid)' }, svg);
+        el('text', { x: left - 6, y: y(v) + 4, 'text-anchor': 'end' }, svg).textContent = fmt.format(Math.round(v * 10) / 10);
+      }
+      const labelEvery = Math.max(1, Math.ceil(days.length / Math.floor((w - left) / 60)));
+      days.forEach((d, i) => { if ((days.length - 1 - i) % labelEvery === 0) el('text', { x: x(i), y: h - 6, 'text-anchor': i === 0 ? 'start' : i === days.length - 1 ? 'end' : 'middle' }, svg).textContent = day(d); });
+      const guide = el('line', { y1: top, y2: h - bottom, stroke: 'var(--muted)', 'stroke-dasharray': '3 3', visibility: 'hidden' }, svg);
+      const dot = days.length <= 31 ? 2.5 : 0;
+      for (const s of on) {
+        const pts = days.map((d, i) => `${x(i).toFixed(1)},${y(src[s.key][d] || 0).toFixed(1)}`);
+        const last = days.length - 1; // today, still going: dashed
+        el('polyline', { points: pts.slice(0, last).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+        if (last > 0) el('polyline', { points: pts.slice(last - 1).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': '4 3' }, svg);
+        if (dot) days.forEach((d, i) => el('circle', { cx: x(i), cy: y(src[s.key][d] || 0), r: dot, fill: s.color, ...(i === last ? { 'fill-opacity': 0.5 } : {}) }, svg));
+      }
+      const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.appendChild(tip);
+      const hit = el('rect', { x: left, y: 0, width: w - left - right, height: h - bottom, fill: 'transparent' }, svg);
+      hit.addEventListener('pointermove', (e) => {
+        const b = box.getBoundingClientRect(), scale = w / b.width;
+        const i = Math.max(0, Math.min(days.length - 1, Math.round(((e.clientX - b.left) * scale - left) / ((w - left - right) / Math.max(1, days.length - 1)))));
+        const d = days[i];
+        guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.setAttribute('visibility', 'visible');
+        tip.hidden = false;
+        tip.textContent = `${day(d)}${d === today ? ' (so far)' : ''}: ` + on.map((s) => `${fmt.format(src[s.key][d] || 0)} ${s.tip}`).join(', ');
+        let px = e.clientX - b.left + 12;
+        if (px + tip.offsetWidth > b.width) px = e.clientX - b.left - tip.offsetWidth - 12;
+        tip.style.left = Math.max(0, px) + 'px'; tip.style.top = Math.max(0, e.clientY - b.top - 34) + 'px';
+      });
+      hit.addEventListener('pointerleave', () => { tip.hidden = true; guide.setAttribute('visibility', 'hidden'); });
+      // The headline: today so far against yesterday, for each signal.
+      const y1 = addDays(today, -1);
+      set('trend-note', 'Today so far: ' + shown.map((s) => `${fmt.format(src[s.key][today] || 0)} ${s.label.toLowerCase()} (yesterday ${fmt.format(src[s.key][y1] || 0)})`).join(', ') +
+        '. Days are US Central; the dashed end is today, still going.');
+    }
+    for (const b of document.querySelectorAll('#trend .range button')) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.days) === trendDays));
+      b.addEventListener('click', () => {
+        trendDays = Number(b.dataset.days); localStorage.setItem('trendDays', trendDays);
+        for (const o of document.querySelectorAll('#trend .range button')) o.setAttribute('aria-pressed', String(o === b));
+        if (data) trend(data.today);
+      });
+    }
+
     let data;
     function draw() {
       if (!data) return;
       const today = data.today; // US Central, from the Worker
       site = data.site || site;
+      trend(today);
       document.title = `${data.product} stats`;
       set('title', `${data.product} stats`);
       for (const e of document.querySelectorAll('.sitename')) e.textContent = new URL(site).hostname;
