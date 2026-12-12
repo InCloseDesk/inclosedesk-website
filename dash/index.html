@@ -77,6 +77,15 @@
     .legend button { font: inherit; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; }
     .legend button[aria-pressed="false"] { opacity: 0.4; text-decoration: line-through; }
     .legend b { color: var(--text); font-variant-numeric: tabular-nums; margin-left: 4px; }
+    /* Your own PCs: hidden from every number unless "Include my PCs" is on. */
+    .mine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; }
+    .mine label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
+    .mine input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+    .mine .note { flex: 1 1 200px; }
+    .mine .acts { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+    .mine button { font: inherit; font-size: 0.85rem; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .mine button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+    .mine button:disabled { opacity: 0.5; cursor: default; }
     #trend .legend { flex-wrap: wrap; margin: 4px 0 6px; }
   </style>
 </head>
@@ -88,6 +97,14 @@
       <span class="muted" id="asof">Loading…</span>
     </header>
     <p id="error" hidden></p>
+    <div class="mine" id="mine" hidden>
+      <label><input type="checkbox" id="mine-include"> Include my PCs</label>
+      <span class="muted note" id="mine-note">&nbsp;</span>
+      <span class="acts">
+        <button type="button" class="primary" id="mine-mark">These are my PCs (this network)</button>
+        <button type="button" id="mine-forget">Forget my networks</button>
+      </span>
+    </div>
 
     <section id="trend" class="panel" aria-labelledby="trend-h">
       <div class="trendhead">
@@ -110,6 +127,11 @@
         <div class="tile"><span class="label">Active today, so far</span><span class="big" id="t-today">—</span><span class="muted">Reported today (US Central)</span></div>
         <div class="tile"><span class="label">Active, last 7 days</span><span class="big" id="t-week">—</span><span class="delta" id="t-week-d"></span><span class="muted">Reported at least once</span></div>
         <div class="tile"><span class="label">Active, last 30 days</span><span class="big" id="t-month">—</span><span class="delta" id="t-month-d"></span><span class="muted">Reported at least once</span></div>
+      </div>
+      <div class="tiles" id="networks">
+        <div class="tile"><span class="label">Networks today, so far</span><span class="big" id="w-today">—</span><span class="muted">Different networks the active installs reported from</span></div>
+        <div class="tile"><span class="label">Networks, last 7 days</span><span class="big" id="w-week">—</span><span class="muted">One home or office is one network</span></div>
+        <div class="tile"><span class="label">Networks, last 30 days</span><span class="big" id="w-month">—</span><span class="muted" id="w-since">&nbsp;</span></div>
       </div>
       <div class="tiles">
         <div class="tile"><span class="label">New installs, last 7 days</span><span class="big" id="n-week">—</span><span class="delta" id="n-week-d"></span><span class="muted">First report was their first launch</span></div>
@@ -268,6 +290,8 @@
         <li>Retention counts new installs only, from each one's first report. "Back in their second week" is installs that reported again 7 to 13 days after it; "a month later", 28 to 34 days after. Only installs first seen long enough ago are counted. Installs that updated from a version without reports count from the day they first reported.</li>
         <li>An install reports once a day, when it starts, so "up to date" and the "On it" columns use the version each install ran when it first started that day (or last restarted). "On it" means this release or a newer one, as the share of installs that reported that day. Columns are empty until that day has ended, and for days before reports began.</li>
         <li>Installer size is the size of each release's installer on GitHub (1 MB = 1,048,576 bytes, as Windows shows it).</li>
+        <li>Networks: each report's IP address, cut to its network (an IPv4 address whole, an IPv6 address's first 64 bits) and kept only as a salted one-way hash, never the address. Several installs on one network are usually one home or office. Counted since the first report that had one.</li>
+        <li>Your PCs: "These are my PCs (this network)" marks the network this browser is on as yours, with every install that reported from it, and every install that reports from it later. They're left out of every number, chart and table (and downloads and clicks from that network from then on) unless "Include my PCs" is on. "Forget my networks" unmarks them all.</li>
       </ul>
     </details>
   </div>
@@ -533,6 +557,13 @@
       document.title = `${data.product} stats`;
       set('title', `${data.product} stats`);
       for (const e of document.querySelectorAll('.sitename')) e.textContent = new URL(site).hostname;
+      drawMine();
+      const w = data.networks;
+      if (w) {
+        set('w-today', fmt.format(w.today)); set('w-week', fmt.format(w.week)); set('w-month', fmt.format(w.month));
+        set('w-since', w.since ? `Counted since ${day(w.since)}` : 'Not counted yet');
+      }
+      document.getElementById('networks').hidden = !w;
       const i = data.installs;
       set('t-seen', fmt.format(i.seen)); set('t-today', fmt.format(i.today)); set('t-week', fmt.format(i.week)); set('t-month', fmt.format(i.month));
       const cmp = data.compare;
@@ -685,15 +716,52 @@
       }
     }
 
-    fetch('api' + location.search, { cache: 'no-store' })
-      .then((r) => { if (!r.ok) throw new Error(r.status === 403 ? 'Sign in through Cloudflare Access to see the numbers.' : `The numbers didn't load (${r.status}).`); return r.json(); })
-      .then(async (d) => {
-        // GitHub often refuses the Worker (it limits requests from Cloudflare's shared addresses); then this browser
-        // asks GitHub itself.
-        if (!d.releases || !d.releases.length) d.releases = await githubReleases(d.releases_repo).catch(() => []);
-        data = d; draw();
-      })
-      .catch((e) => { const p = document.getElementById('error'); p.hidden = false; p.textContent = e.message || "The numbers didn't load."; set('asof', ''); });
+    // Your PCs: the toggle, what's hidden, and the two buttons.
+    function drawMine() {
+      const o = data.owner, box = document.getElementById('mine');
+      box.hidden = !o;
+      if (!o) return;
+      document.getElementById('mine-include').checked = o.included;
+      const n = o.installs, pcs = `${fmt.format(n)} of your PC${n === 1 ? '' : 's'}`;
+      set('mine-note', (!o.nets && !n ? 'None of your PCs are marked yet.' : `${pcs} ${o.included ? 'included' : 'hidden'}.`)
+        + (o.here ? ' This network is marked as yours.' : ''));
+      const mark = document.getElementById('mine-mark');
+      mark.disabled = !o.can_mark;
+      // Once this network is yours, marking it again only picks up installs seen from it since.
+      mark.classList.toggle('primary', !o.here);
+      mark.title = o.can_mark ? 'Marks the network this browser is on, and every install seen from it, as yours' : 'Not available: the network hash isn\'t set up on this Worker';
+      document.getElementById('mine-forget').disabled = !o.nets && !n;
+    }
+    async function post(path) {
+      const r = await fetch(path, { method: 'POST', cache: 'no-store' });
+      if (!r.ok) throw new Error(`That didn't work (${r.status}).`);
+      await load();
+    }
+    const failed = (e) => { const p = document.getElementById('error'); p.hidden = false; p.textContent = e.message || "The numbers didn't load."; };
+    document.getElementById('mine-include').addEventListener('change', (e) => {
+      const p = new URLSearchParams(location.search);
+      if (e.target.checked) p.set('mine', '1'); else p.delete('mine');
+      history.replaceState(null, '', location.pathname + (p.size ? '?' + p : ''));
+      load();
+    });
+    document.getElementById('mine-mark').addEventListener('click', () => post('api/mine').catch(failed));
+    document.getElementById('mine-forget').addEventListener('click', () => {
+      if (confirm('Forget your networks? Your PCs will count again until you mark them again.')) post('api/mine/forget').catch(failed);
+    });
+
+    function load() {
+      return fetch('api' + location.search, { cache: 'no-store' })
+        .then((r) => { if (!r.ok) throw new Error(r.status === 403 ? 'Sign in through Cloudflare Access to see the numbers.' : `The numbers didn't load (${r.status}).`); return r.json(); })
+        .then(async (d) => {
+          // GitHub often refuses the Worker (it limits requests from Cloudflare's shared addresses); then this browser
+          // asks GitHub itself.
+          if (!d.releases || !d.releases.length) d.releases = await githubReleases(d.releases_repo).catch(() => []);
+          document.getElementById('error').hidden = true;
+          data = d; draw();
+        })
+        .catch((e) => { failed(e); set('asof', ''); });
+    }
+    load();
     let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
   </script>
 </body>
