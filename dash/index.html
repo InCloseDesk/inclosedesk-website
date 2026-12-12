@@ -99,9 +99,9 @@
     <p id="error" hidden></p>
     <div class="mine" id="mine" hidden>
       <label><input type="checkbox" id="mine-include"> Include my PCs</label>
+      <label title="Every visit to this page marks the network it's on, and every install seen from it, as yours"><input type="checkbox" id="mine-auto"> Mark my network automatically</label>
       <span class="muted note" id="mine-note">&nbsp;</span>
       <span class="acts">
-        <button type="button" class="primary" id="mine-mark">These are my PCs (this network)</button>
         <button type="button" id="mine-forget">Forget my networks</button>
       </span>
     </div>
@@ -291,7 +291,7 @@
         <li>An install reports once a day, when it starts, so "up to date" and the "On it" columns use the version each install ran when it first started that day (or last restarted). "On it" means this release or a newer one, as the share of installs that reported that day. Columns are empty until that day has ended, and for days before reports began.</li>
         <li>Installer size is the size of each release's installer on GitHub (1 MB = 1,048,576 bytes, as Windows shows it).</li>
         <li>Networks: each report's IP address, cut to its network (an IPv4 address whole, an IPv6 address's first 64 bits) and kept only as a salted one-way hash, never the address. Several installs on one network are usually one home or office. Counted since the first report that had one.</li>
-        <li>Your PCs: "These are my PCs (this network)" marks the network this browser is on as yours, with every install that reported from it, and every install that reports from it later. They're left out of every number, chart and table (and downloads and clicks from that network from then on) unless "Include my PCs" is on. "Forget my networks" unmarks them all.</li>
+        <li>Your PCs: While "Mark my network automatically" is on (it is unless you turn it off), every visit to this page marks the network this browser is on as yours, with every install that reported from it, and every install that reports from it later. They're left out of every number, chart and table (and downloads and clicks from that network from then on) unless "Include my PCs" is on. Turning it off keeps what's marked; "Forget my networks" unmarks them all and turns it off.</li>
       </ul>
     </details>
   </div>
@@ -725,15 +725,14 @@
       const n = o.installs, pcs = `${fmt.format(n)} of your PC${n === 1 ? '' : 's'}`;
       set('mine-note', (!o.nets && !n ? 'None of your PCs are marked yet.' : `${pcs} ${o.included ? 'included' : 'hidden'}.`)
         + (o.here ? ' This network is marked as yours.' : ''));
-      const mark = document.getElementById('mine-mark');
-      mark.disabled = !o.can_mark;
-      // Once this network is yours, marking it again only picks up installs seen from it since.
-      mark.classList.toggle('primary', !o.here);
-      mark.title = o.can_mark ? 'Marks the network this browser is on, and every install seen from it, as yours' : 'Not available: the network hash isn\'t set up on this Worker';
+      const auto = document.getElementById('mine-auto');
+      auto.checked = o.auto_mark !== false;
+      auto.disabled = !o.can_mark;
+      if (!o.can_mark) auto.parentElement.title = 'Not available: the network hash isn\'t set up on this Worker';
       document.getElementById('mine-forget').disabled = !o.nets && !n;
     }
-    async function post(path) {
-      const r = await fetch(path, { method: 'POST', cache: 'no-store' });
+    async function post(path, body) {
+      const r = await fetch(path, { method: 'POST', cache: 'no-store', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
       if (!r.ok) throw new Error(`That didn't work (${r.status}).`);
       await load();
     }
@@ -744,9 +743,13 @@
       history.replaceState(null, '', location.pathname + (p.size ? '?' + p : ''));
       load();
     });
-    document.getElementById('mine-mark').addEventListener('click', () => post('api/mine').catch(failed));
+    // Turning it on marks this network right away; turning it off keeps what's marked.
+    document.getElementById('mine-auto').addEventListener('change', (e) => {
+      const on = e.target.checked;
+      post('api/settings', { auto_mark: on }).then(() => on && post('api/mine')).catch(failed);
+    });
     document.getElementById('mine-forget').addEventListener('click', () => {
-      if (confirm('Forget your networks? Your PCs will count again until you mark them again.')) post('api/mine/forget').catch(failed);
+      if (confirm('Forget your networks? Your PCs will count again, and automatic marking turns off.')) post('api/mine/forget').catch(failed);
     });
 
     function load() {
@@ -761,7 +764,8 @@
         })
         .catch((e) => { failed(e); set('asof', ''); });
     }
-    load();
+    // Every visit marks this network as yours first, while "Mark my network automatically" is on (the Worker checks).
+    fetch('api/mine?auto=1', { method: 'POST', cache: 'no-store' }).catch(() => {}).finally(load);
     let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
   </script>
 </body>
