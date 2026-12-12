@@ -1,0 +1,41 @@
+/* The help pages' look (tools/Build-HelpSite.ps1 in the desktopwiki repository writes the pages). Colors match the home page. */
+:root { --bg:#f7f9fc; --fg:#1b1f24; --muted:#5b6470; --accent:#063A66; --line:#d5dde6; --code-bg:#eaeff5; --hero:#063A66; --hero-fg:#ffffff; --hero-muted:#c9dcec; }
+:root[data-theme="dark"] { --bg:#0c131b; --fg:#e8ecef; --muted:#9aa5ae; --accent:#CFE9FB; --line:#263341; --code-bg:#17222e; --hero:#0f2236; --hero-fg:#e8ecef; --hero-muted:#9fb6c9; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+.skip { position: absolute; left: -9999px; top: 0; z-index: 100; padding: 8px 14px; background: #fff; color: #063A66; font-weight: 600; }
+.skip:focus { left: 0; }
+.hero { background: var(--hero); color: var(--hero-fg); padding: 16px 0 32px; }
+.hero a { color: var(--hero-fg); }
+.topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 1.25rem; }
+.brand img { background: #fff; border-radius: 8px; padding: 3px; }
+.brand b { color: var(--hero-muted); }
+.topnav { margin-left: auto; display: flex; gap: 16px; }
+.topnav a { text-decoration: none; font-weight: 600; }
+.theme-switch { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--hero-muted); border-radius: 999px; }
+.theme-switch button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--hero-muted); cursor: pointer; }
+.theme-switch button svg { width: 16px; height: 16px; }
+.theme-switch button[aria-pressed="true"] { background: rgba(255,255,255,.18); color: var(--hero-fg); }
+.theme-switch button:focus-visible { outline: 2px solid var(--hero-fg); outline-offset: 1px; }
+.crumb { margin: 0 0 6px; font-size: .9rem; color: var(--hero-muted); }
+h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.2; letter-spacing: -.01em; }
+.lede { margin: 14px 0 0; color: var(--hero-muted); font-size: 1.1rem; }
+.doc { padding-top: 32px; padding-bottom: 48px; }
+.doc h2 { margin-top: 32px; font-size: 1.3rem; }
+.muted { color: var(--muted); }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+pre { background: var(--code-bg); padding: 12px 16px; border-radius: 8px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+img { max-width: 100%; height: auto; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: .9em ui-monospace, Consolas, monospace; }
+.help-index { list-style: none; padding: 0; }
+.help-index li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: .9rem; }
+.footer-row { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+footer nav { display: flex; gap: 16px; }

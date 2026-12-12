@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Another program is using the wiki&#39;s port - InCloseDesk</title>
+  <meta name="description" content="InCloseDesk says its port is taken: how to free it, or move the wiki to another port.">
+  <link rel="canonical" href="https://inclosedesk.com/help/port-in-use.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="InCloseDesk">
+  <meta property="og:title" content="Another program is using the wiki&#39;s port - InCloseDesk">
+  <meta property="og:description" content="InCloseDesk says its port is taken: how to free it, or move the wiki to another port.">
+  <meta property="og:url" content="https://inclosedesk.com/help/port-in-use.html">
+  <meta property="og:image" content="https://inclosedesk.com/og-image.png">
+  <meta property="og:image:alt" content="The InCloseDesk logo.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Another program is using the wiki&#39;s port - InCloseDesk">
+  <meta name="twitter:description" content="InCloseDesk says its port is taken: how to free it, or move the wiki to another port.">
+  <meta name="twitter:image" content="https://inclosedesk.com/og-image.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://inclosedesk.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Help",
+      "item": "https://inclosedesk.com/help/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Another program is using the wiki\u0027s port",
+      "item": "https://inclosedesk.com/help/port-in-use.html"
+    }
+  ]
+}
+  </script>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg?v=1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/help/help.css">
+  <script src="/help/theme.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <!-- Written by tools/Build-HelpSite.ps1 in the desktopwiki repository from src/DesktopWiki/web/help/articles.json. Change the article there, not here. -->
+  <header class="hero hero-small">
+    <div class="wrap">
+      <div class="topbar">
+        <a class="brand" href="/">
+          <img src="/logo.svg?v=1" width="40" height="40" alt="">
+          <span>InClose<b>Desk</b></span>
+        </a>
+        <nav class="topnav" aria-label="Main"><a href="/help/">Help</a></nav>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button type="button" data-theme-set="system" aria-pressed="false" aria-label="Match my system" title="Match my system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+          <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></button>
+        </div>
+      </div>
+      <p class="crumb"><a href="./">Help</a> &rsaquo; Another program is using the wiki&#39;s port</p>
+      <h1>Another program is using the wiki&#39;s port</h1>
+      <p class="lede lede-under">InCloseDesk says its port is taken: how to free it, or move the wiki to another port.</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap doc">
+    <h2 id="quickest">The quickest fix: pick another port</h2>
+    <p>InCloseDesk starts on ports 80 and 443, so addresses need no port number (<code>https://your-pc/</code>), but it works on any port from 1024 to 65535 just as well. <strong>8090</strong> is the usual choice when another program has 443: a new wiki moves there by itself, and its address becomes <code>https://your-pc:8090/</code>.</p>
+    <ul>
+      <li>In the wiki: <strong>Configuration &rsaquo; Who can open the wiki &rsaquo; Port</strong>.</li>
+      <li>From the tray: right-click the InCloseDesk icon, <strong>Configure</strong>, then <strong>Change port&hellip;</strong></li>
+      <li>If the wiki couldn&rsquo;t start at all, InCloseDesk asks for another port right away.</li>
+    </ul>
+    <p>Bookmarks on other devices need the new address afterward. If the wiki has a desktopwiki.net name, phones and other PCs just keep using that name with the new port.</p>
+
+    <h2 id="vmware">VMware Workstation (VMware Workstation Server, port 443)</h2>
+    <p>VMware Workstation installs a service called <strong>VMware Workstation Server</strong> (<code>vmware-hostd.exe</code>). It starts with Windows and listens on port 443, even in versions that no longer have the Shared VMs feature it was made for. Your virtual machines don&rsquo;t need it: they keep working without it. Only sharing VMs and connecting to this PC from another VMware Workstation use it.</p>
+    <p>To turn it off, open <strong>PowerShell as an administrator</strong> (right-click Start, then <strong>Terminal (Admin)</strong> or <strong>Windows PowerShell (Admin)</strong>) and run these two commands:</p>
+    <pre><code>Stop-Service VMwareHostd
+Set-Service VMwareHostd -StartupType Disabled</code></pre>
+    <p>The first stops it now. The second keeps it from starting again with Windows. On VMware Workstation 16.1 and earlier you can do the same from VMware itself: <strong>Edit &rsaquo; Preferences &rsaquo; Shared VMs &rsaquo; Disable Sharing</strong>. There you can also change its port instead.</p>
+    <p>To turn it back on later:</p>
+    <pre><code>Set-Service VMwareHostd -StartupType Automatic
+Start-Service VMwareHostd</code></pre>
+
+    <h2 id="windows">Windows&rsquo; own web server (HTTP.sys or IIS)</h2>
+    <p>When InCloseDesk says <strong>Windows&rsquo; web server</strong> has the port, it&rsquo;s usually IIS, Microsoft&rsquo;s web server, which you or a program may have turned on. If you don&rsquo;t run websites with IIS, stop its service in an administrator PowerShell:</p>
+    <pre><code>Stop-Service W3SVC
+Set-Service W3SVC -StartupType Disabled</code></pre>
+    <p>If you do use IIS, give the wiki another port instead (see <a href="#quickest">above</a>).</p>
+
+    <h2 id="others">Apache, nginx, XAMPP, Docker and other web servers</h2>
+    <ul>
+      <li><strong>Apache or XAMPP:</strong> stop it from its control panel, or change the <code>Listen</code> line in <code>httpd.conf</code> (and <code>httpd-ssl.conf</code> for 443).</li>
+      <li><strong>nginx or Caddy:</strong> stop it, or change the port in its configuration file.</li>
+      <li><strong>Docker Desktop:</strong> a container is publishing the port (for example <code>-p 443:443</code>). Stop that container, or publish it on another port.</li>
+    </ul>
+
+    <h2 id="find">Finding the program yourself</h2>
+    <p>InCloseDesk names the program when Windows tells it. To look yourself, run this in PowerShell, with the wiki&rsquo;s port in place of 443:</p>
+    <pre><code>Get-NetTCPConnection -LocalPort 443 -State Listen | ForEach-Object { Get-Process -Id $_.OwningProcess }</code></pre>
+    <p>Process 4, named <strong>System</strong>, is Windows&rsquo; own web server (see <a href="#windows">above</a>).</p>
+
+    <h2 id="after">After freeing the port</h2>
+    <p>Start the wiki again if it stopped: right-click the InCloseDesk icon in the tray, choose <strong>Configure</strong>, and click <strong>Start</strong> beside <strong>Runs</strong>. Restarting the PC works too. Then open the wiki&rsquo;s address to check it&rsquo;s the wiki that answers.</p>
+
+    <h2 id="why">Why some programs used to share the port with the wiki</h2>
+    <p>Windows lets two programs listen on one port when both ask for it, and then either one may get each visit. With VMware Workstation Server on 443, that meant <code>https://your-pc/</code> could open VMware&rsquo;s page instead of the wiki. InCloseDesk now claims its port for itself: it won&rsquo;t start on a port another program holds, and it says which program has it, so nothing quietly takes the wiki&rsquo;s visitors.</p>
+
+
+    <p>Still stuck? Write to <a href="mailto:support@inclosedesk.com">support@inclosedesk.com</a>.</p>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>&copy; 2026 <a href="https://emukey.com">EmuKey LLC</a></span>
+      <nav aria-label="Site"><a href="/help/">Help</a><a href="mailto:support@inclosedesk.com">Support</a></nav>
+    </div>
+  </footer>
+</body>
+</html>
