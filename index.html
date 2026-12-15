@@ -1,78 +1,362 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>InCloseDesk</title>
-<meta name="description" content="InCloseDesk by EmuKey. Coming soon.">
-<meta property="og:title" content="InCloseDesk">
-<meta property="og:description" content="InCloseDesk by EmuKey. Coming soon.">
-<meta property="og:image" content="https://inclosedesk.com/og-image.png">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg?v=1" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>
-// Site color theme: follows the system until the visitor picks Light or Dark (choice in localStorage "theme").
-;(() => {
-  const key = 'theme'
-  const root = document.documentElement
-  const media = matchMedia('(prefers-color-scheme: dark)')
-  let choice = 'system'
-  try { const s = localStorage.getItem(key); if (s === 'light' || s === 'dark') choice = s } catch {}
-  function apply() {
-    root.dataset.theme = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice
-    for (const b of document.querySelectorAll('[data-theme-set]')) b.setAttribute('aria-pressed', String(b.dataset.themeSet === choice))
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InCloseDesk: self-hosted family and team wiki for Windows</title>
+  <meta name="description" content="Self-hosted wiki and password manager for your family or small team, on your own Windows PC. A Confluence alternative, opened in any browser. Free for one person.">
+  <link rel="canonical" href="https://inclosedesk.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="InCloseDesk">
+  <meta property="og:title" content="InCloseDesk: self-hosted family and team wiki for Windows">
+  <meta property="og:description" content="Self-hosted wiki and password manager for your family or small team, on your own Windows PC. A Confluence alternative, opened in any browser. Free for one person.">
+  <meta property="og:url" content="https://inclosedesk.com/">
+  <meta property="og:image" content="https://inclosedesk.com/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="InCloseDesk's Household space with its page tree and the page The furnace.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="InCloseDesk: self-hosted family and team wiki for Windows">
+  <meta name="twitter:description" content="Self-hosted wiki and password manager for your family or small team, on your own Windows PC. A Confluence alternative, opened in any browser. Free for one person.">
+  <meta name="twitter:image" content="https://inclosedesk.com/og-image.jpg">
+  <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "InCloseDesk",
+    "url": "https://inclosedesk.com/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "EmuKey LLC",
+      "url": "https://emukey.com"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "EmuKey LLC",
+    "url": "https://emukey.com",
+    "logo": "https://inclosedesk.com/apple-touch-icon.png",
+    "email": "support@inclosedesk.com",
+    "sameAs": ["https://emukey.com/", "https://github.com/InCloseDesk"]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "InCloseDesk",
+    "url": "https://inclosedesk.com/",
+    "description": "A private wiki and password manager for your family or small team, running on your own Windows PC. Everyone opens it in a browser. Free for one person.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Windows 10 (1809 or later), Windows 11, Windows Server 2019 or later (64-bit)",
+    "downloadUrl": "https://inclosedesk.com/download.html",
+    "license": "https://inclosedesk.com/license.html",
+    "screenshot": [
+      "https://inclosedesk.com/features/img/wiki-light.png",
+      "https://inclosedesk.com/features/img/import-page-light.png",
+      "https://inclosedesk.com/features/img/homepage-light.png",
+      "https://inclosedesk.com/features/img/passwords-light.png"
+    ],
+    "image": "https://inclosedesk.com/features/img/wiki-light.png",
+    "publisher": {
+      "@type": "Organization",
+      "name": "EmuKey LLC",
+      "url": "https://emukey.com"
+    },
+    "offers": {
+      "@type": "Offer",
+      "name": "Free",
+      "description": "1 person, every feature",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
   }
-  apply()
-  media.addEventListener('change', () => { if (choice === 'system') apply() })
-  document.addEventListener('DOMContentLoaded', () => {
-    apply()
-    for (const b of document.querySelectorAll('[data-theme-set]')) b.addEventListener('click', () => {
-      choice = b.dataset.themeSet
-      try { if (choice === 'system') localStorage.removeItem(key); else localStorage.setItem(key, choice) } catch {}
-      apply()
-    })
-  })
-})()
+]
 </script>
-<style>
-  :root { --bg:#f7f9fc; --fg:#1b1f24; --muted:#5b6470; --accent:#063A66; --line:#d5dde6; }
-  :root[data-theme="dark"] { --bg:#0c131b; --fg:#e8ecef; --muted:#9aa5ae; --accent:#CFE9FB; --line:#263341; }
-  html,body { height:100%; margin:0; }
-  body { display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--fg);
-         font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; text-align:center; padding:24px; box-sizing:border-box; }
-  .logo { display:block; width:128px; height:128px; margin:0 auto 16px; }
-  h1 { font-size:clamp(2rem,6vw,3.5rem); margin:0 0 .25em; letter-spacing:-.02em; }
-  h1 span { color:var(--accent); }
-  p { color:var(--muted); margin:.25em 0; }
-  a { color:var(--accent); }
-  .theme-switch { position:fixed; top:16px; right:16px; display:flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:999px; }
-  .theme-switch button { display:grid; place-items:center; width:30px; height:30px; padding:0; border:0; border-radius:999px; background:none; color:var(--muted); cursor:pointer; }
-  .theme-switch button svg { width:16px; height:16px; }
-  .theme-switch button[aria-pressed="true"] { background:var(--line); color:var(--fg); }
-  .theme-switch button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-  .together { max-width:34rem; margin:32px auto 0; padding-top:24px; border-top:1px solid var(--line); }
-  .together h2 { font-size:1.25rem; margin:0 0 .4em; }
-  .together p { margin:.4em 0; }
-</style>
+  <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Set the theme before the page draws, so it never flashes the wrong one.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <script src="theme.js" defer></script>
 </head>
 <body>
-  <div class="theme-switch" role="group" aria-label="Color theme">
-    <button type="button" data-theme-set="system" aria-pressed="false" aria-label="Match my system" title="Match my system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
-    <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-    <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></button>
-  </div>
-  <main>
-    <img class="logo" src="/logo.svg?v=1" width="128" height="128" alt="">
-    <h1>InClose<span>Desk</span></h1>
-    <p>Coming soon.</p>
-    <section class="together" id="better-together" aria-labelledby="together">
-      <h2 id="together">Better together with InCloseMail</h2>
-      <p>Use InCloseDesk with <a href="https://inclosemail.com/#better-together">InCloseMail</a> and your email keeps your tasks, bills and calendar up to date by itself, each linked back to the message. It&rsquo;s included free when you have both, and it all stays on your own PC.</p>
-      <p>InCloseDesk also backs up the family&rsquo;s PCs, including InCloseMail&rsquo;s mail archives. Clear out old mail to save space, and your archive is still safe.</p>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <a class="brand" href="./">
+          <img src="logo.svg?v=1" width="40" height="40" alt="">
+          <span>InCloseDesk</span>
+        </a>
+        <nav class="topnav" aria-label="Main"><a href="features/">Features</a><a href="pricing.html">Pricing</a><a href="help/">Help</a><a class="topnav-download" href="download.html">Download</a></nav>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button type="button" data-theme-set="system" aria-pressed="false" aria-label="Match my system" title="Match my system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+          <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></button>
+        </div>
+      </div>
+
+      <h1>A private wiki for your family or small team, running on your own Windows PC.</h1>
+      <p class="lede">InCloseDesk keeps the household&rsquo;s pages, recipes, bills and passwords in one place. You install it on one PC, and everyone else opens it in a browser, on a phone or another computer.</p>
+
+      <div class="actions">
+        <a class="button" href="download.html">Download the free beta</a>
+        <a href="features/">See every feature</a>
+      </div>
+
+      <p class="trust-note">Install on one Windows PC; everyone else uses a browser &middot; free beta until June 30, 2027, then free for one person, with yearly plans for families and teams &middot; installer signed by EmuKey LLC &middot; no account needed &middot; your data stays on your PC</p>
+
+      <div class="android-note"><a class="play-badge" href="https://play.google.com/store/apps/details?id=com.desktopwiki.app" target="_blank" rel="noopener"><img src="google-play-badge.png" width="155" height="60" alt="Get it on Google Play"></a><span>On Android, the InCloseDesk app opens your wiki with a tap.</span></div>
+
+      <figure class="shot hero-shot">
+        <a class="shot-light" href="features/img/wiki-light.png" target="_blank" rel="noopener"><img fetchpriority="high" src="features/img/wiki-light.webp" width="1600" height="1000" alt="InCloseDesk in a browser: the Household space with its page tree on the left and the page The furnace, with its owner and review date, a note about cold air, a table of service visits and how to reset it."></a>
+        <a class="shot-dark" href="features/img/wiki-dark.png" target="_blank" rel="noopener"><img fetchpriority="high" src="features/img/wiki-dark.webp" width="1600" height="1000" alt="InCloseDesk in a browser: the Household space with its page tree on the left and the page The furnace, with its owner and review date, a note about cold air, a table of service visits and how to reset it. In dark mode."></a>
+        <figcaption>The furnace&rsquo;s page in the demo wiki, the Morgan family&rsquo;s. Click it to open it full size in a new tab.</figcaption>
+      </figure>
+
+      <p class="demo-note"><strong>Look around first:</strong> open the demo wiki from setup or the tray icon. It's the Morgan family's wiki, with their spaces, pages, pictures, files and password vaults, and you can view it as each of them.</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section id="four" class="pillars-section">
+      <h2>Four things in one</h2>
+      <div class="pillars">
+        <a class="pillar" href="features/wiki.html">
+          <span class="shot-light"><img src="features/img/wiki-light-800.webp" width="800" height="500" loading="lazy" alt="The Household space with its page tree and the page The furnace."></span><span class="shot-dark"><img src="features/img/wiki-dark-800.webp" width="800" height="500" loading="lazy" alt="The Household space with its page tree and the page The furnace. In dark mode."></span>
+          <h3>A wiki</h3>
+          <p>Pages for the house, the family and the team, in spaces with a page tree.</p>
+        </a>
+        <a class="pillar" href="features/homepage.html">
+          <span class="shot-light"><img src="features/img/homepage-links-light.webp" srcset="features/img/homepage-links-light-800.webp 800w, features/img/homepage-links-light.webp 1600w" sizes="(max-width: 600px) 100vw, 33vw" width="1600" height="1000" loading="lazy" alt="The Morgans&rsquo; start page: links for email, the bank, news, shopping, bills, school, movies and sports, with a bar of widgets across the top and the weather opened from it."></span><span class="shot-dark"><img src="features/img/homepage-links-dark.webp" srcset="features/img/homepage-links-dark-800.webp 800w, features/img/homepage-links-dark.webp 1600w" sizes="(max-width: 600px) 100vw, 33vw" width="1600" height="1000" loading="lazy" alt="The Morgans&rsquo; start page: links for email, the bank, news, shopping, bills, school, movies and sports, with a bar of widgets across the top and the weather opened from it. In dark mode."></span>
+          <h3>Your homepage</h3>
+          <p>The sites you use every day, with weather, today&rsquo;s plans and a bar of widgets.</p>
+        </a>
+        <a class="pillar" href="features/passwords.html">
+          <span class="shot-light"><img src="features/img/passwords-light.webp" srcset="features/img/passwords-light-800.webp 800w, features/img/passwords-light.webp 1600w" sizes="(max-width: 600px) 100vw, 33vw" width="1600" height="1000" loading="lazy" alt="The Morgan family&rsquo;s shared Family vault, with the electric company&rsquo;s login open."></span><span class="shot-dark"><img src="features/img/passwords-dark.webp" srcset="features/img/passwords-dark-800.webp 800w, features/img/passwords-dark.webp 1600w" sizes="(max-width: 600px) 100vw, 33vw" width="1600" height="1000" loading="lazy" alt="The Morgan family&rsquo;s shared Family vault, with the electric company&rsquo;s login open. In dark mode."></span>
+          <h3>Passwords</h3>
+          <p>Everyone&rsquo;s logins, private or shared, encrypted in the browser.</p>
+        </a>
+        <a class="pillar" href="features/network.html">
+          <span class="shot-light"><img src="features/img/network-light.webp" srcset="features/img/network-light-800.webp 800w, features/img/network-light.webp 1600w" sizes="(max-width: 600px) 100vw, 33vw" width="1600" height="1000" loading="lazy" alt="The Network page: the internet is up, with the family&rsquo;s PCs, modem, NAS, camera, TV and printer."></span><span class="shot-dark"><img src="features/img/network-dark.webp" srcset="features/img/network-dark-800.webp 800w, features/img/network-dark.webp 1600w" sizes="(max-width: 600px) 100vw, 33vw" width="1600" height="1000" loading="lazy" alt="The Network page: the internet is up, with the family&rsquo;s PCs, modem, NAS, camera, TV and printer. In dark mode."></span>
+          <h3>The home network</h3>
+          <p>A light for every device at home, and whether the internet is up.</p>
+        </a>
+      </div>
     </section>
-    <p>From <a href="https://emukey.com/">EmuKey</a> · <a href="/help/">Help</a> · <a href="/privacy.html">Privacy</a></p>
+
+    <section id="features">
+      <h2>A wiki for the whole house</h2>
+      <p class="section-lede">Everything your household keeps track of, in one place everyone can open from a phone or a PC. If you&rsquo;ve used a wiki at work, you&rsquo;ll know your way around.</p>
+
+      <p class="example"><strong>For example, the furnace:</strong> its manual, its warranty and every service visit on one page, a reminder when the filter is due, and the model number at hand when the repair person calls. Do the same for the fridge, the car or anything else in the house, and it&rsquo;s all in one place for everyone in the family.</p>
+
+      <div class="grid grid-home">
+        <a class="card card-link" href="features/wiki.html#home-inventory">
+          <h3>A home inventory</h3>
+          <p>The furnace, the fridge and the car, with model numbers, manuals, receipts and warranties. Upkeep reminders with a Done button, and an insurance list to print if you ever need one.</p>
+        </a>
+        <a class="card card-link" href="features/wiki.html#recipes">
+          <h3>Recipes and meal planning</h3>
+          <p>Recipes imported from any site or typed in, scaled to how many are eating. Plan the week, and the ingredients go on a shared shopping list sorted by aisle.</p>
+        </a>
+        <a class="card card-link" href="features/wiki.html#bills">
+          <h3>Bills and subscriptions</h3>
+          <p>The mortgage, the electric bill and the streaming services, with who pays each one and when. A reminder a few days ahead, and what every subscription costs a year.</p>
+        </a>
+        <a class="card card-link" href="features/wiki.html#a-family-calendar">
+          <h3>A family calendar</h3>
+          <p>Calendars in each space, in the colors of the people each event is for. Birthdays from profiles, reminders on the bell, and iCal both ways, so it shows on your phone too.</p>
+        </a>
+        <a class="card card-link" href="features/wiki.html#tasks-and-chores">
+          <h3>Tasks and chores</h3>
+          <p>@mention someone in a checklist and it&rsquo;s their task, with a reminder on the day. A chore chart takes turns, and kids earn stars toward rewards the family sets.</p>
+        </a>
+        <a class="card card-link" href="features/wiki.html">
+          <h3>Spaces, pages and a familiar editor</h3>
+          <p>A space for each topic, such as Household or Recipes, with a page tree and an editor that looks like the page. Templates, checklists and columns are built in.</p>
+        </a>
+        <a class="card card-link" href="features/wiki.html">
+          <h3>Search everything</h3>
+          <p>Results as you type, across every page you can see, with the matching words marked. It looks in comments and attached PDFs too, even scanned ones.</p>
+        </a>
+        <a class="card card-link" href="features/wiki.html#pages-for-when-youre-offline">
+          <h3>Pages you can take along</h3>
+          <p>Keep a page offline for a trip or when the wiki&rsquo;s PC is off, or give the babysitter a link to one page, with no account and an end date.</p>
+        </a>
+      </div>
+      <p class="section-more"><a href="features/#features">Every wiki feature &rarr;</a></p>
+    </section>
+
+    <section id="teams">
+      <h2>For a small team or business</h2>
+      <p class="section-lede">The same wiki works for an office, a shop or a club. Choose <strong>A team or business</strong> at setup, and the household features stay out of the way.</p>
+
+      <p class="example"><strong>For example, a bakery:</strong> the opening checklist, the weekend schedule, the suppliers and when to order, and what to do when the register freezes, in a space for the people who work there. The demo wiki has one, the Bakery team.</p>
+
+      <div class="grid grid-home">
+        <a class="card card-link" href="features/wiki.html">
+          <h3>How we do things</h3>
+          <p>Checklists, how-tos and the steps for new staff, in pages anyone can find from a phone. Owners and review dates keep them from going stale, and checklists can be checked off right on the page.</p>
+        </a>
+        <a class="card card-link" href="features/wiki.html#audit-log">
+          <h3>Who sees what, on the record</h3>
+          <p>Each space has its own people and groups, and a page can be locked to the people you pick. An audit log lists every change to settings, accounts and spaces.</p>
+        </a>
+        <a class="card card-link" href="features/import.html">
+          <h3>Leave Confluence behind</h3>
+          <p>Import from Confluence Server, Data Center or Cloud: spaces, pages, attachments, comments, templates and permissions. Try it for a few days, then import again.</p>
+        </a>
+        <a class="card card-link" href="pricing.html">
+          <h3>Priced for small teams</h3>
+          <p>Team for up to 18 people and Business for up to 60, by the year, for the whole wiki rather than per person. The beta is free.</p>
+        </a>
+      </div>
+      <p class="section-more"><a href="features/#teams">Every team feature &rarr;</a></p>
+    </section>
+
+    <section id="homepage">
+      <h2>Your own homepage</h2>
+      <p class="section-lede">Remember making your own start page? Everyone in the wiki gets one again: favorite sites, a search box and pictures that change with the holidays. Make it your browser&rsquo;s start page.</p>
+
+      <div class="grid grid-home">
+        <a class="card card-link" href="features/homepage.html">
+          <h3>Your links, your way</h3>
+          <p>Your favorite sites in the style you like, from a compact grid to a classic 2003 portal, with weather, news and countdowns. Bring your bookmarks or the start page you have.</p>
+        </a>
+        <a class="card card-link" href="features/homepage.html#today">
+          <h3>Your day at a glance</h3>
+          <p>A Today section shows today&rsquo;s events, your tasks, birthdays this week, bills to pay and what&rsquo;s for dinner. On a quiet day it says so.</p>
+        </a>
+        <a class="card card-link" href="features/homepage.html#wi-fi-for-guests">
+          <h3>Wi-Fi for guests</h3>
+          <p>A Wi-Fi section shows the network&rsquo;s name and password with a QR code a phone&rsquo;s camera joins with. Start from the template for a guest or babysitter: Wi-Fi, emergency numbers, house rules and a clock.</p>
+        </a>
+        <a class="card card-link" href="features/homepage.html#wall-display">
+          <h3>A wall display</h3>
+          <p>Turn a spare tablet into the family&rsquo;s kitchen screen: your homepage in large type, kept up to date, a photo slideshow when nobody&rsquo;s touching it and a dim clock at night.</p>
+        </a>
+      </div>
+      <p class="section-more"><a href="features/#homepage">Every homepage feature &rarr;</a></p>
+    </section>
+
+    <section id="vaults">
+      <h2>A password manager for everyone</h2>
+      <p class="section-lede">Vaults keep each person&rsquo;s logins, cards, documents and two-step codes, and the ones the family shares, encrypted in the browser before they reach the wiki&rsquo;s PC.</p>
+
+      <div class="grid grid-home">
+        <a class="card card-link" href="features/passwords.html">
+          <h3>Your own vault, and shared ones</h3>
+          <p>Everyone gets a Private vault, and shared ones such as Family go to the people you choose. Bring your passwords from 1Password, Bitwarden, Chrome, LastPass and more.</p>
+        </a>
+        <a class="card card-link" href="features/passwords.html">
+          <h3>Encrypted where you type</h3>
+          <p>Items are locked with your vault password and a Secret Key that stays on your devices (AES-256). The wiki&rsquo;s PC and its backups only ever hold scrambled data.</p>
+        </a>
+        <a class="card card-link" href="features/passwords.html#every-code-on-one-page">
+          <h3>Two-step codes built in</h3>
+          <p>Keep each site&rsquo;s one-time codes with its login, and see the codes from all your vaults on one page, with the seconds each has left.</p>
+        </a>
+        <a class="card card-link" href="features/passwords.html#emergency-access">
+          <h3>Emergency access</h3>
+          <p>Name someone you trust and a wait, such as a week. If you&rsquo;re ever in the hospital, they can ask for access. You&rsquo;re told at once and can say no.</p>
+        </a>
+      </div>
+      <p class="section-more"><a href="features/#vaults">Every password feature &rarr;</a></p>
+    </section>
+
+    <section id="network">
+      <h2>Keep an eye on the home network</h2>
+      <p class="section-lede">The wiki&rsquo;s PC is on all the time anyway, so it watches the rest of the house too. When something goes down, the bell tells you.</p>
+
+      <div class="grid grid-home grid-three">
+        <a class="card card-link" href="features/network.html#every-device">
+          <h3>Every device at a glance</h3>
+          <p>Let the wiki find the router, the NAS, the printer and the cameras, then watch each one with a green, yellow or red light, its response times and outages.</p>
+        </a>
+        <a class="card card-link" href="features/network.html#the-internet">
+          <h3>Is it the internet?</h3>
+          <p>The Internet check says what broke: the router, the internet line or DNS. It lists each month&rsquo;s outages and how long they lasted, ready to read out when you call the internet company.</p>
+        </a>
+        <a class="card card-link" href="features/network.html#status-page">
+          <h3>A status page for the family</h3>
+          <p>One plain line: everything is working, or the internet is down and what to try. Open it to everyone at home without signing in, if you like.</p>
+        </a>
+      </div>
+      <p class="section-more"><a href="features/#network">Every network feature &rarr;</a></p>
+    </section>
+
+    <section id="yours">
+      <h2>Private by design</h2>
+      <p class="section-lede">Everything stays on your PC. No cloud account, nothing stored with us, and nothing open to the internet unless you choose it.</p>
+
+      <div class="grid grid-home grid-three">
+        <a class="card card-link" href="features/#yours">
+          <h3>Your accounts, your rules</h3>
+          <p>Everyone signs in with their own account, with two-step sign-in from an authenticator app. Each space has its own permissions, and admins can require two-step for everyone.</p>
+        </a>
+        <a class="card card-link" href="features/#yours">
+          <h3>Encrypted backups</h3>
+          <p>Everything lives in one file on your PC. Backups go where you choose, encrypted (AES-256), so a copy on a USB drive or in the cloud can&rsquo;t be read without your key.</p>
+        </a>
+        <a class="card card-link" href="features/#away">
+          <h3>Away from home, the safe way</h3>
+          <p>With Tailscale on the wiki&rsquo;s PC and your phone, the wiki works anywhere, and nothing on the internet can reach it, not even its sign-in page.</p>
+        </a>
+      </div>
+      <p class="section-more"><a href="features/#yours">Every security feature &rarr;</a></p>
+    </section>
+
+    <section id="how">
+      <h2>How it runs</h2>
+      <div class="split split-three">
+        <div>
+          <h3>Install on one PC</h3>
+          <p>It runs as a Windows service or from the tray, and updates itself, running only installers signed by EmuKey LLC. The PC needs to be on and awake while people use the wiki.</p>
+        </div>
+        <div>
+          <h3>Everyone else uses a browser</h3>
+          <p>Phones, tablets and other PCs open it in Edge, Chrome, Firefox or Safari, with nothing to install. On Android, the app opens it with a tap.</p>
+        </div>
+        <div id="requirements">
+          <h3>What it needs</h3>
+          <p>Windows 10 (1809 or later), Windows 11 or Windows Server 2019 or later, 64-bit, and about 250 MB of disk. <a href="features/#requirements">All the requirements</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="better-together">
+      <h2>Better together with InCloseMail</h2>
+      <p class="section-lede">Use InCloseDesk with <a href="https://inclosemail.com/#better-together">InCloseMail</a> and your email keeps your tasks, bills and calendar up to date by itself, each linked back to the message. It&rsquo;s included free when you have both, and it all stays on your own PC.</p>
+      <p class="section-lede">InCloseDesk also backs up the family&rsquo;s PCs, including InCloseMail&rsquo;s mail archives. Clear out old mail to save space, and your archive is still safe.</p>
+    </section>
+
+    <section id="download" class="closing">
+      <h2>Try the free beta</h2>
+      <p>Run the installer on the PC that will hold the wiki, and setup opens in your browser. Free until June 30, 2027, then free for one person, with yearly plans for families and teams.</p>
+      <p class="closing-actions"><a class="button" href="download.html">Download the free beta</a> <a href="features/">See every feature</a> <a href="pricing.html">See pricing</a></p>
+    </section>
   </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>&copy; 2026 <a href="https://emukey.com">EmuKey LLC</a></span>
+      <nav aria-label="Site"><a href="features/">Features</a><a href="features/import.html">Confluence import</a><a href="pricing.html">Pricing</a><a href="download.html">Download</a><a href="help/">Help</a><a href="mailto:support@inclosedesk.com">Support</a><a href="privacy.html">Privacy</a><a href="license.html">License and refunds</a></nav>
+      <span class="footer-note"><a href="https://play.google.com/store/apps/details?id=com.desktopwiki.app" target="_blank" rel="noopener">Android app on Google Play</a> &middot; Also from EmuKey: <a href="https://inclosemail.com/">InCloseMail</a></span>
+    </div>
+    <div class="wrap">
+      <p class="legal">InCloseDesk is made by EmuKey LLC. It is not made by, endorsed by or affiliated with Atlassian. Confluence is a trademark of Atlassian. Other product names on this page are trademarks of their owners.</p>
+    </div>
+  </footer>
 </body>
 </html>
