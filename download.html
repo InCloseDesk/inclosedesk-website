@@ -77,9 +77,10 @@
   </header>
 
   <main id="main" class="wrap doc">
-    <p id="dl-other" hidden>InCloseDesk installs on a Windows PC (Windows 10 version 1809 or later, Windows 11, or Windows Server 2019 or later). Open this page on that PC, or <a data-download href="https://get.inclosedesk.net/">download InCloseDesk.msi</a> here and copy it over. Once it runs, phones, tablets and Macs open the wiki in a browser with nothing to install.</p>
-    <p id="dl-start">InCloseDesk.msi should start downloading in a moment. If it doesn&rsquo;t, <a id="msi" data-download href="https://get.inclosedesk.net/">download it here</a>.</p>
+    <p id="dl-other" hidden>InCloseDesk installs on a Windows PC (Windows 10 version 1809 or later, Windows 11, or Windows Server 2019 or later). Open this page on that PC, or <a data-download href="https://get.inclosedesk.net/">download <span class="file-name">InCloseDesk.msi</span></a> here and copy it over. Once it runs, phones, tablets and Macs open the wiki in a browser with nothing to install.</p>
+    <p id="dl-start"><span class="file-name">InCloseDesk.msi</span> should start downloading in a moment. If it doesn&rsquo;t, <a id="msi" data-download href="https://get.inclosedesk.net/">download it here</a>.</p>
     <p id="release" hidden></p>
+    <p id="both-note" hidden>It installs InCloseDesk and <a href="https://inclosemail.com">InCloseMail</a> together. Each app is then listed in Windows Settings, Apps, and updates by itself. To install only InCloseDesk, clear the InCloseMail box in the setup window.</p>
     <p class="trust-note-doc">Signed by EmuKey LLC &middot; no account needed &middot; your data stays on your PC &middot; free beta until June 30, 2027, then free for one person.</p>
     <p>Run it on the PC that will hold the wiki; it needs an administrator, because it opens the wiki&rsquo;s port in Windows Firewall. You need Windows 10 (version 1809 or later), Windows 11, or Windows Server 2019 or later, 64-bit. When it finishes, setup opens in your browser. To look around first, choose <em>Try the demo first</em> there.</p>
     <div class="android-note android-doc"><a class="play-badge" href="https://play.google.com/store/apps/details?id=com.desktopwiki.app" target="_blank" rel="noopener"><img src="google-play-badge.png" width="155" height="60" alt="Get it on Google Play"></a><span>Phones and tablets: get the InCloseDesk Android app, or open your wiki in any browser.</span></div>
@@ -94,12 +95,23 @@
   </footer>
 
   <script>
+    // "Get both apps" (download.html?app=both): the combined setup, InCloseDesk-Setup.exe, which installs InCloseMail too.
+    // The download counter (icd-get) sends ?app=both to the newest one. Set before theme.js, which notes the download.
+    var both = new URLSearchParams(location.search).get('app') === 'both';
+    if (both) {
+      document.querySelectorAll('a[data-download]').forEach(function (a) { a.href = 'https://get.inclosedesk.net/?app=both'; });
+      document.querySelectorAll('.file-name').forEach(function (s) { s.textContent = 'InCloseDesk-Setup.exe'; });
+      document.documentElement.setAttribute('data-download-file', 'InCloseDesk-Setup.exe');
+      document.getElementById('both-note').hidden = false;
+    }
+  </script>
+  <script>
     // The version, date and size of the newest release, read from GitHub (the same place the download goes).
     // If GitHub doesn't answer, the line stays hidden.
     fetch('https://api.github.com/repos/DesktopWiki/desktopwiki-releases/releases/latest')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rel) {
-        if (!rel) return;
+        if (!rel || both) return;
         var msi = (rel.assets || []).filter(function (a) { return a.name === 'InCloseDesk.msi' || a.name === 'DesktopWiki.msi'; })[0];
         var line = 'Version ' + String(rel.tag_name || '').replace(/^v/, '');
         if (rel.published_at) line += ', released ' + new Date(rel.published_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });

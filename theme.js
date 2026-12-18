@@ -95,7 +95,7 @@
       var previous = new URL(document.referrer);
       if (previous.origin === location.origin) page = previous.pathname;
     } catch (e) {}
-    note('download', 'InCloseDesk.msi', page);
+    note('download', document.documentElement.getAttribute('data-download-file') || 'InCloseDesk.msi', page);
   }
 
   function outbound(event) {

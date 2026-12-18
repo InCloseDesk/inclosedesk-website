@@ -512,7 +512,7 @@ footer {
 .topnav a { color: var(--hero-text); text-decoration: none; opacity: .9; }
 .topnav a:hover { opacity: 1; text-decoration: underline; }
 .topnav .topnav-download { padding: 6px 14px; border-radius: 8px; background: var(--accent); color: #1c2563; opacity: 1; }
-.trust-note { color: var(--hero-muted); font-size: .95rem; margin: -10px 0 20px; }
+.trust-note { color: var(--hero-muted); font-size: .95rem; font-style: italic; margin: -10px 0 20px; }
 .trust-note-doc { font-weight: 600; }
 @media (max-width: 600px) {
   .topbar { flex-wrap: wrap; }
@@ -562,3 +562,7 @@ footer .footer-row nav a { margin-right: 0; }
 /* Three-card rows: one column on narrow screens, three side by side from 760px, never 2 + 1. */
 @media (min-width: 600px) and (max-width: 759px) { .grid.grid-home.grid-three { grid-template-columns: 1fr; } }
 @media (min-width: 760px) { .grid.grid-home.grid-three { grid-template-columns: repeat(3, 1fr); } }
+/* "Get both apps" under Better together with InCloseMail. */
+.together-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
+.together-actions .note { color: var(--muted); }
+.together-actions .button:focus-visible { outline-color: var(--link); }
